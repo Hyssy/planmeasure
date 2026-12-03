@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+/* ABC Diatype (licensed for Cyclo's internal apps), served with the app. Medium falls back to Regular, semibold to Bold. */
+@font-face {
+  font-family: 'ABC Diatype';
+  src: url('./assets/fonts/ABCDiatype-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'ABC Diatype';
+  src: url('./assets/fonts/ABCDiatype-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 /*
  * Cyclo brand theme — from the Cyclo design system (tokens.json).
  * Brand colours are exact. Marked "derived" = not in the guide: darker warm
@@ -46,8 +62,8 @@
   --color-neutral-900: #1f1f1f;
   --color-neutral-950: #141414;
 
-  /* One family: Diatype when licensed for web; Arial (the guide's fallback) until then */
-  --font-sans: Arial, Helvetica, sans-serif;
+  /* One family: ABC Diatype for the interface (text drawn on plans stays Arial to match the exported PDF) */
+  --font-sans: 'ABC Diatype', Arial, Helvetica, sans-serif;
 
   /* Cyclo tools standard: square, 2px corners on controls (not the website's pills or 20px cards) */
   --radius-xs: 1px;
