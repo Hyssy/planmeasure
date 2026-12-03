@@ -56,6 +56,17 @@ describe('marked-up PDF export', () => {
     expect(content).toMatch(/Tj/)
   })
 
+  it('turns pages the user rotated, on top of their own rotation', async () => {
+    const src = await sourcePdf()
+    const bytes = await buildMarkedUpPdf(new Map([['f1', src]]), [
+      { fileId: 'f1', pageNumber: 1, rotation: 90, toPdf: flip(842), build: () => [] },
+      { fileId: 'f1', pageNumber: 2, rotation: 270, toPdf: (p) => [p.y, p.x], build: () => [] },
+    ])
+    const out = await PDFDocument.load(bytes)
+    expect(out.getPage(0).getRotation().angle).toBe(90)
+    expect(out.getPage(1).getRotation().angle).toBe(0)
+  })
+
   it('combines pages from several PDFs into one', async () => {
     const a = await sourcePdf()
     const b = await sourcePdf()

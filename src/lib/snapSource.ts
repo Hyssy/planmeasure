@@ -3,7 +3,7 @@
  * or small rendered image tiles (flattened plans).
  */
 import * as pdfjs from 'pdfjs-dist'
-import { getPage, renderPage, type SheetMeta } from './pdf'
+import { getPage, pageViewport, renderPage, type SheetMeta } from './pdf'
 import { cleanSegments, SegmentIndex, type Patch, type Segment } from './snap'
 
 type Matrix = [number, number, number, number, number, number]
@@ -32,7 +32,7 @@ const DRAW = { moveTo: 0, lineTo: 1, curveTo: 2, quadraticCurveTo: 3, closePath:
  */
 export async function extractSegments(sheet: SheetMeta): Promise<{ segments: Segment[]; hasImage: boolean }> {
   const page = await getPage(sheet)
-  const viewport = page.getViewport({ scale: 1 })
+  const viewport = await pageViewport(sheet)
   const list = await page.getOperatorList()
   const toPage = viewport.transform as Matrix
   let ctm: Matrix = [1, 0, 0, 1, 0, 0]
@@ -119,7 +119,8 @@ const sources = new Map<string, Promise<SnapSource>>()
 
 /** The snapping source for a sheet: its linework, or "image" for flattened sheets. Cached. */
 export function getSnapSource(sheet: SheetMeta): Promise<SnapSource> {
-  let s = sources.get(sheet.id)
+  const key = `${sheet.id}|${sheet.rotation ?? 0}`
+  let s = sources.get(key)
   if (!s) {
     s = extractSegments(sheet)
       .then(({ segments: raw, hasImage }) => {
@@ -132,7 +133,7 @@ export function getSnapSource(sheet: SheetMeta): Promise<SnapSource> {
         console.error('Reading linework for snapping failed', sheet.id, err)
         return { kind: 'image' } as const
       })
-    sources.set(sheet.id, s)
+    sources.set(key, s)
   }
   return s
 }
@@ -148,20 +149,20 @@ const PX_PER_PT = 4
 const tiles = new Map<string, Patch | 'loading'>()
 let queue: Promise<void> = Promise.resolve()
 
-function tileKey(sheetId: string, tx: number, ty: number) {
-  return `${sheetId}|${tx}|${ty}`
+function tileKey(sheet: SheetMeta, tx: number, ty: number) {
+  return `${sheet.id}|${sheet.rotation ?? 0}|${tx}|${ty}`
 }
 
 /** The tile best centred on p: ready now, or null (and it starts rendering; call again shortly). */
 export function imageTileAt(sheet: SheetMeta, p: { x: number; y: number }, onReady: () => void): Patch | null {
   const tx = Math.round((p.x - TILE / 2) / STEP)
   const ty = Math.round((p.y - TILE / 2) / STEP)
-  const k = tileKey(sheet.id, tx, ty)
+  const k = tileKey(sheet, tx, ty)
   const t = tiles.get(k)
   if (t && t !== 'loading') {
     // warm up the tiles around it, so moving on is instant
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const n = tileKey(sheet.id, tx + dx, ty + dy)
+      const n = tileKey(sheet, tx + dx, ty + dy)
       if (!tiles.has(n)) imageTileAt(sheet, { x: (tx + dx) * STEP + TILE / 2, y: (ty + dy) * STEP + TILE / 2 }, () => {})
     }
     return t

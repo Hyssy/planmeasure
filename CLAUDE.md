@@ -54,6 +54,7 @@ A browser-based PDF takeoff and markup tool for construction plans (architectura
 - Extract the sheet number (e.g. `A-101`, `DA02`, `S-200`) and title from text, focusing on the bottom-right title block area first.
 - Show a sheet list in a sidebar with thumbnails, number, title, and scale status.
 - Users can edit any label. Edits are saved.
+- **Rotate pages** (added by Jordan): ↺ ↻ on each sheet card and beside the zoom controls turn a sheet a quarter turn. Everything drawn on it (takeoffs, cut-outs, markups, scale areas, undo history) turns with it — quarter turns are exact, so quantities don't change; text markups stay upright. Stored as `rotation` on the sheet (added to the PDF's own rotation in every pdf.js view, so rendering, text, snap and export follow), saved with the project; the exported PDF page is turned too. Logic in `src/lib/rotate.ts` (tested).
 - **Title-block areas** (added by Jordan): when names aren't found, the user boxes the sheet number, title and scale on one sheet; the app reads the same spot (as a fraction of the page) on every sheet — text layer if present, otherwise OCR of just that box. Never overwrites hand-edited labels or confirmed scales; scales read this way are still "Detected — please verify" and the resize rule applies. Areas are saved with the project and applied to PDFs added later.
 
 ## Takeoff features

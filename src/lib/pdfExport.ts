@@ -14,6 +14,8 @@ export interface ExportPage {
   fileId: string
   /** 1-based page number in its PDF */
   pageNumber: number
+  /** extra clockwise turn the user gave the page (0/90/180/270), added to the page's own rotation */
+  rotation?: number
   /** turns a point on the displayed page (our page points) into the PDF's own coordinates */
   toPdf: (p: Point) => [number, number]
   /** what to draw, in displayed-page points */
@@ -44,6 +46,7 @@ export async function buildMarkedUpPdf(sources: Map<string, Uint8Array>, pages: 
     }
     const [page] = await out.copyPages(src, [pg.pageNumber - 1])
     out.addPage(page)
+    if (pg.rotation) page.setRotation(degrees((page.getRotation().angle + pg.rotation) % 360))
     isolateOriginalContent(out, page)
     for (const prim of pg.build(measure)) drawPrimitive(page, prim, pg.toPdf, prim.kind === 'text' && prim.bold ? bold : font, measure)
   }

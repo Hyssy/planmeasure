@@ -27,7 +27,8 @@ import {
   type ScaleCandidate,
 } from './lib/scale'
 import { detectSheetLabel } from './lib/sheetLabel'
-import { MARKUP_COLOURS, type Markup, type MarkupType } from './lib/markup'
+import { MARKUP_COLOURS, textBlockSize, type Markup, type MarkupType } from './lib/markup'
+import { addRotation, rotateBox, rotatedSize, rotateMarkups, rotateTakeoffs } from './lib/rotate'
 import { groupOf, ITEM_COLOURS, itemForSheet, KIND_LABEL, type Item, type SheetScaleInfo, type Takeoff, type TakeoffKind } from './lib/takeoff'
 import type { Point } from './lib/scale'
 
@@ -177,6 +178,8 @@ interface AppState {
   confirmScale: (sheetId: string) => void
   clearScale: (sheetId: string) => void
   setLabel: (sheetId: string, number: string, title: string) => void
+  /** Turn a sheet a quarter turn (90 clockwise, -90 anticlockwise); everything drawn on it turns too. */
+  rotateSheet: (sheetId: string, by: 90 | -90 | 180) => void
 
   // ---- Takeoff ----
   drawStyles: Record<StyledKind, DrawStyle>
@@ -998,6 +1001,44 @@ export const useApp = create<AppState>((set, get) => ({
     set(layer === 'takeoffs'
       ? { showTakeoffs: visible, ...(visible ? {} : { selectedTakeoffId: null, cutoutFor: null }) }
       : { showMarkups: visible, ...(visible ? {} : { selectedMarkupId: null }) }),
+
+  rotateSheet: (sheetId, by) => {
+    const s = get()
+    const sheet = s.sheets.find((sh) => sh.id === sheetId)
+    if (!sheet) return
+    const w = sheet.widthPt
+    const h = sheet.heightPt
+    const size = rotatedSize(by, w, h)
+    const turned: SheetMeta = { ...sheet, rotation: addRotation(sheet.rotation, by), widthPt: size.w, heightPt: size.h }
+    const textSize = (m: Markup) => {
+      const fontSize = m.fontSize ?? 14
+      const b = textBlockSize((m.text ?? '').split('\n'), fontSize)
+      return { width: b.width + fontSize * 0.7, height: b.height + fontSize * 0.7 }
+    }
+    const turn = (snapshot: Snapshot): Snapshot => ({
+      items: snapshot.items,
+      takeoffs: rotateTakeoffs(snapshot.takeoffs, sheetId, by, w, h),
+      markups: rotateMarkups(snapshot.markups, sheetId, by, w, h, textSize),
+    })
+    const now = turn(snap(s))
+    set({
+      sheets: s.sheets.map((sh) => (sh.id === sheetId ? turned : sh)),
+      takeoffs: now.takeoffs,
+      markups: now.markups,
+      scaleRegions: s.scaleRegions.map((r) => (r.sheetId === sheetId ? rotateBox(r, by, w, h) : r)),
+      // undo/redo copies are turned too, so undoing never puts a shape back in the old orientation
+      past: s.past.map(turn),
+      future: s.future.map(turn),
+      pendingRegion: s.pendingRegion?.sheetId === sheetId ? null : s.pendingRegion,
+    })
+    const gen = generation
+    renderThumbnail(turned)
+      .then((url) => {
+        if (gen !== generation || get().sheets.find((sh) => sh.id === sheetId)?.rotation !== turned.rotation) return
+        set((st) => ({ thumbnails: { ...st.thumbnails, [sheetId]: url } }))
+      })
+      .catch((err) => console.error('Thumbnail failed', sheetId, err))
+  },
 
   setLabel: (sheetId, number, title) =>
     set((s) => ({

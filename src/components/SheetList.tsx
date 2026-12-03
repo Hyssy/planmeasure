@@ -1,3 +1,4 @@
+import RotateButtons from './RotateButtons'
 import { useMemo, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePanels } from '../panels'
@@ -149,13 +150,16 @@ function SheetItem({ sheet, index, older }: { sheet: SheetMeta; index: number; o
               <div className="text-[11px] text-neutral-500">From title-block areas</div>
             )}
           </button>
-          <button
-            onClick={() => setEditing(true)}
-            className="shrink-0 rounded px-1.5 py-0.5 text-xs text-neutral-500 hover:bg-neutral-200 hover:text-neutral-900"
-            title="Edit sheet number and title"
-          >
-            Edit
-          </button>
+          <div className="flex shrink-0 items-center">
+            <RotateButtons sheetId={sheet.id} size="sm" />
+            <button
+              onClick={() => setEditing(true)}
+              className="shrink-0 rounded px-1.5 py-0.5 text-xs text-neutral-500 hover:bg-neutral-200 hover:text-neutral-900"
+              title="Edit sheet number and title"
+            >
+              Edit
+            </button>
+          </div>
         </div>
       )}
 

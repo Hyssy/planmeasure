@@ -19,6 +19,13 @@ export interface SheetMeta {
   pageNumber: number
   widthPt: number
   heightPt: number
+  /** extra clockwise turn the user gave the page (0/90/180/270); sizes above include it */
+  rotation?: number
+}
+
+/** pdf.js view of a page with the PDF's own rotation plus the user's turn. */
+function viewportFor(page: PDFPageProxy, sheet: SheetMeta, opts: { scale: number; offsetX?: number; offsetY?: number }) {
+  return page.getViewport({ ...opts, rotation: (page.rotate + (sheet.rotation ?? 0)) % 360 })
 }
 
 // PDF objects can't live in React/Zustand state, so they're kept here by id.
@@ -74,6 +81,11 @@ export function closeAllDocuments(): void {
   documents.clear()
 }
 
+/** The page's own pdf.js viewport at 1 point per unit, with the user's turn. */
+export async function pageViewport(sheet: SheetMeta) {
+  return viewportFor(await getPage(sheet), sheet, { scale: 1 })
+}
+
 export function getPage(sheet: SheetMeta): Promise<PDFPageProxy> {
   const doc = documents.get(sheet.fileId)
   if (!doc) return Promise.reject(new Error(`PDF for ${sheet.id} is not loaded`))
@@ -101,7 +113,7 @@ export function renderPage(
   let cancelled = false
   const promise = getPage(sheet).then(async (page) => {
     if (cancelled) return
-    const viewport = page.getViewport({ scale, offsetX, offsetY })
+    const viewport = viewportFor(page, sheet, { scale, offsetX, offsetY })
     task = page.render({ canvas, viewport })
     try {
       await task.promise
@@ -153,7 +165,7 @@ export interface PageText {
 /** Read a page's text layer, with positions. */
 export async function getPageText(sheet: SheetMeta): Promise<PageText> {
   const page = await getPage(sheet)
-  const viewport = page.getViewport({ scale: 1 })
+  const viewport = viewportFor(page, sheet, { scale: 1 })
   const content = await page.getTextContent()
   const parts: string[] = []
   const items: PageTextItem[] = []
@@ -181,6 +193,6 @@ export async function getPageText(sheet: SheetMeta): Promise<PageText> {
  */
 export async function getPageToPdf(sheet: SheetMeta): Promise<(p: { x: number; y: number }) => [number, number]> {
   const page = await getPage(sheet)
-  const viewport = page.getViewport({ scale: 1 })
+  const viewport = viewportFor(page, sheet, { scale: 1 })
   return (p) => viewport.convertToPdfPoint(p.x, p.y) as [number, number]
 }

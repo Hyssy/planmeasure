@@ -59,6 +59,7 @@ export async function exportMarkedUpPdf(opts: PdfExportOptions): Promise<number>
     pages.push({
       fileId: sheet.fileId,
       pageNumber: sheet.pageNumber,
+      rotation: sheet.rotation ?? 0,
       toPdf,
       build: (measure) => {
         const prims: Primitive[] = []

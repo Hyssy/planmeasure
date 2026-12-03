@@ -1,3 +1,4 @@
+import RotateButtons from './RotateButtons'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { isSuperseded, latestVersion, versionNumber } from '../lib/versions'
 import { renderPage, type RenderHandle, type SheetMeta } from '../lib/pdf'
@@ -75,13 +76,15 @@ export default function PlanViewer({ sheet }: Props) {
   useLayoutEffect(() => {
     detailInfo.current = null
     detailHostRef.current?.replaceChildren()
-    const saved = savedViews.current.get(sheet.id)
+    // remembered per sheet and turn: after rotating a sheet it's fitted afresh
+    const key = `${sheet.id}|${sheet.rotation ?? 0}`
+    const saved = savedViews.current.get(key)
     if (saved) setView(saved)
     else fit()
     const views = savedViews.current
     return () => {
       // Leaving this sheet: remember where we were.
-      if (viewRef.current) views.set(sheet.id, viewRef.current)
+      if (viewRef.current) views.set(key, viewRef.current)
     }
   }, [sheet, fit])
 
@@ -1143,6 +1146,8 @@ export default function PlanViewer({ sheet }: Props) {
         className="absolute right-3 bottom-3 flex items-center gap-1 rounded-lg bg-white/95 p-1 text-sm"
         onPointerDown={(e) => e.stopPropagation()}
       >
+        <RotateButtons sheetId={sheet.id} />
+        <span className="mx-0.5 h-5 w-px bg-neutral-200" aria-hidden />
         <ZoomButton label="Zoom out" onClick={() => zoomCentre(1 / 1.25)}>−</ZoomButton>
         <button
           className="w-14 rounded px-1 py-1 text-center tabular-nums hover:bg-neutral-100"
