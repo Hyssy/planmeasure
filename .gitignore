@@ -32,3 +32,4 @@ public/tesseract/
 
 # OCR language cache written by command-line tesseract runs
 *.traineddata
+.wrangler/

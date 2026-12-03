@@ -1,0 +1,25 @@
+{
+  // CycloMeasure on Cloudflare: the built app (dist/) plus a small gatekeeper (worker/index.js)
+  // that asks for the shared Cyclo Group Microsoft sign-in on measure.cyclogroup.space.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "planmeasure",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // every request goes through the gatekeeper first
+    "run_worker_first": true
+  },
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "measure.cyclogroup.space", "custom_domain": true },
+    // old address, still behind Cloudflare Access, kept while staff move their projects across
+    { "pattern": "cyclomeasure.space", "custom_domain": true }
+  ],
+  // the shared Cyclo Group sign-in database (same one the DA register uses)
+  "d1_databases": [{ "binding": "CORE", "database_name": "cyclo-core", "database_id": "b104d2c5-e606-444a-b3b3-d0df218f6021" }],
+  // SESSION_SECRET is a secret: set it in Cloudflare (Workers → planmeasure → Settings → Variables and secrets),
+  // never in this file. It must be the same value cyclo-auth uses.
+  "observability": { "enabled": true }
+}
