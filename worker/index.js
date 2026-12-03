@@ -12,6 +12,9 @@
  *
  * Plans and projects never reach this Worker: they stay in the browser.
  *
+ * Each time a signed-in person opens the app, one line ("who, when") goes into the shared
+ * Cyclo activity log (`activity_log` in cyclo-core, app `cyclo-measure`, action `app_opened`).
+ *
  * Needs (set in Cloudflare, see wrangler.jsonc):
  *   CORE            D1 binding to the shared `cyclo-core` database
  *   SESSION_SECRET  the same secret as cyclo-auth (64 hex characters)
@@ -25,6 +28,10 @@ const SESSION_ATTRIBUTES = 'Domain=.cyclogroup.space; Path=/; Secure; HttpOnly; 
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/
 const companyEmail = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@cyclogroup\.com\.au$/i
 const encoder = new TextEncoder()
+// How visits appear in the shared activity log
+const LOG_APP = 'cyclo-measure'
+const LOG_ACTION = 'app_opened'
+const VISIT_GAP_MINUTES = 30
 
 function base64url(bytes) {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -83,9 +90,40 @@ async function requireUser(request, env) {
     .bind(expires, now.toISOString(), sessionHash, now.toISOString())
     .first()
   if (!active) return null
-  const user = await env.CORE.prepare('SELECT id, email FROM users WHERE id = ? AND disabled_at IS NULL').bind(active.user_id).first()
+  const user = await env.CORE.prepare('SELECT id, email, name FROM users WHERE id = ? AND disabled_at IS NULL').bind(active.user_id).first()
   if (!user || typeof user.email !== 'string' || !companyEmail.test(user.email)) return null
-  return { setCookie: await sessionCookie(id, env) }
+  return { email: user.email, name: typeof user.name === 'string' ? user.name : null, setCookie: await sessionCookie(id, env) }
+}
+
+/**
+ * Notes "this person opened CycloMeasure" in the shared Cyclo activity log (the same `activity_log`
+ * table the DA register and Program apps write to), so there is a record of who uses the app.
+ * One entry per person per VISIT_GAP_MINUTES, so reloads and the app's own background refreshes
+ * don't flood the log. Only who and when is recorded: never anything about plans or projects.
+ */
+async function logVisit(request, env, user) {
+  const now = new Date()
+  const since = new Date(now.getTime() - VISIT_GAP_MINUTES * 60 * 1000).toISOString()
+  await env.CORE.prepare(
+    `INSERT INTO activity_log (id, ts, app, user_email, user_name, action, details, ip, user_agent)
+     SELECT ?, ?, ?, ?, ?, ?, '{}', ?, ?
+     WHERE NOT EXISTS (SELECT 1 FROM activity_log WHERE app = ? AND action = ? AND user_email = ? AND ts > ?)`,
+  )
+    .bind(
+      crypto.randomUUID(),
+      now.toISOString(),
+      LOG_APP,
+      user.email,
+      user.name,
+      LOG_ACTION,
+      request.headers.get('CF-Connecting-IP'),
+      (request.headers.get('User-Agent') ?? '').slice(0, 300) || null,
+      LOG_APP,
+      LOG_ACTION,
+      user.email,
+      since,
+    )
+    .run()
 }
 
 function signInUrl(request) {
@@ -103,7 +141,7 @@ function isPageLoad(request, url) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url)
     if (url.hostname !== SIGNED_IN_HOST) return env.ASSETS.fetch(request)
 
@@ -114,6 +152,12 @@ export default {
           if (!['GET', 'HEAD'].includes(request.method)) return plain('Sign in to Cyclo Group.', 401)
           return new Response(null, { status: 303, headers: { Location: signInUrl(request), 'Cache-Control': 'no-store' } })
         }
+        // Written after the page is sent; a logging problem must never stop the app opening.
+        const logged = logVisit(request, env, user).catch((error) =>
+          console.error('CycloMeasure visit log failed', { name: error?.name, message: error?.message }),
+        )
+        if (ctx?.waitUntil) ctx.waitUntil(logged)
+        else await logged
         const page = await env.ASSETS.fetch(request)
         const headers = new Headers(page.headers)
         headers.append('Set-Cookie', user.setCookie)
