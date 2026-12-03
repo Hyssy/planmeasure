@@ -14,7 +14,7 @@ export default function AddPlansDialog() {
       onMouseDown={(e) => e.target === e.currentTarget && void resolve('cancel')}
     >
       <div
-        className="w-[28rem] rounded-lg border border-neutral-300 bg-white p-4 text-sm text-graphite"
+        className="w-[28rem] rounded-lg border border-neutral-300 bg-white p-4 text-sm text-neutral-800"
         data-testid="add-plans-dialog"
         role="dialog"
         aria-labelledby="add-plans-title"

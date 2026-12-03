@@ -120,7 +120,7 @@ export default function ScaleBar({ sheet }: { sheet: SheetMeta }) {
           data-testid="hide-scale-bar"
           title="Hide the scale bar (the scale still shows at the bottom of the plan)"
           aria-label="Hide the scale bar"
-          className="rounded px-1.5 text-base leading-none text-neutral-500 hover:bg-neutral-100 hover:text-graphite"
+          className="rounded px-1.5 text-base leading-none text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800"
         >
           ˄
         </button>

@@ -13,7 +13,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
-        className="w-[30rem] rounded-lg border border-neutral-300 bg-white p-4 text-sm text-graphite"
+        className="w-[30rem] rounded-lg border border-neutral-300 bg-white p-4 text-sm text-neutral-800"
         role="dialog"
         aria-labelledby="settings-title"
         data-testid="settings-dialog"

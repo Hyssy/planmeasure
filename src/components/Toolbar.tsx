@@ -7,6 +7,7 @@ import { InstallButton } from './AppInstall'
 import CompareModule from './CompareModule'
 import SettingsDialog from './SettingsDialog'
 import ProjectMenu from './ProjectMenu'
+import { useTheme } from '../theme'
 
 const TOOL_GROUPS: { id: Tool; label: string; key: string; hint: string }[][] = [
   [
@@ -43,13 +44,13 @@ export default function Toolbar() {
         <img src={wordmark} alt="Cyclo" className="h-[15px] w-auto" />
         {!slim && (
           <>
-            <span className="h-5 w-px bg-white/25" />
+            <span className="h-5 w-px bg-chalk/25" />
             <span className="text-[15px] font-bold tracking-[-0.025em]" aria-label="CycloMeasure">Measure</span>
           </>
         )}
       </span>
       {!slim && <ProjectMenu />}
-      {!slim && <div className="h-6 w-px bg-white/20" />}
+      {!slim && <div className="h-6 w-px bg-chalk/20" />}
       {!slim && <button
         className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium whitespace-nowrap text-graphite hover:bg-accent-hover disabled:opacity-60"
         onClick={() => inputRef.current?.click()}
@@ -69,11 +70,11 @@ export default function Toolbar() {
           if (files.length) openFiles(files)
         }}
       />
-      {!slim && <div className="h-6 w-px bg-white/20" />}
+      {!slim && <div className="h-6 w-px bg-chalk/20" />}
       <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Tools">
         {TOOL_GROUPS.map((group, g) => (
           <div key={g} className="flex items-center gap-1">
-            {g > 0 && <div className="mx-1 h-6 w-px bg-white/20" />}
+            {g > 0 && <div className="mx-1 h-6 w-px bg-chalk/20" />}
             {group.map((t) => (
               <button
                 key={t.id}
@@ -82,7 +83,7 @@ export default function Toolbar() {
                 title={`${t.hint} (${t.key})`}
                 aria-pressed={tool === t.id}
                 className={`rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap disabled:opacity-40 ${
-                  tool === t.id ? 'bg-accent text-graphite' : 'text-chalk hover:bg-white/10'
+                  tool === t.id ? 'bg-accent text-graphite' : 'text-chalk hover:bg-chalk/10'
                 }`}
               >
                 {t.label}
@@ -90,20 +91,23 @@ export default function Toolbar() {
             ))}
           </div>
         ))}
-        <div className="mx-1 h-6 w-px bg-white/20" />
+        <div className="mx-1 h-6 w-px bg-chalk/20" />
         <UndoRedo />
-        <div className="mx-1 h-6 w-px bg-white/20" />
+        <div className="mx-1 h-6 w-px bg-chalk/20" />
         <SnapToggle />
         <Layers />
-        <div className="mx-1 h-6 w-px bg-white/20" />
+        <div className="mx-1 h-6 w-px bg-chalk/20" />
         <ExportPdfButton />
         <CompareButton />
         <SettingsButton />
         <InstallButton />
       </div>
-      <span className={`ml-auto hidden text-xs whitespace-nowrap text-foundation-grey ${slim ? '' : '2xl:inline'}`}>
-        Scroll to zoom · Space+drag to pan · files stay on your computer
-      </span>
+      <div className="ml-auto flex items-center gap-3">
+        <span className={`hidden text-xs whitespace-nowrap text-foundation-grey ${slim ? '' : '2xl:inline'}`}>
+          Scroll to zoom · Space+drag to pan · files stay on your computer
+        </span>
+        <ThemeToggle />
+      </div>
     </header>
   )
 }
@@ -115,10 +119,10 @@ function UndoRedo() {
   const redo = useApp((s) => s.redo)
   return (
     <>
-      <button onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)" aria-label="Undo" className="rounded-md px-2 py-1 text-lg leading-none text-chalk hover:bg-white/10 disabled:opacity-35">
+      <button onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)" aria-label="Undo" className="rounded-md px-2 py-1 text-lg leading-none text-chalk hover:bg-chalk/10 disabled:opacity-35">
         ↶
       </button>
-      <button onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Y)" aria-label="Redo" className="rounded-md px-2 py-1 text-lg leading-none text-chalk hover:bg-white/10 disabled:opacity-35">
+      <button onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Y)" aria-label="Redo" className="rounded-md px-2 py-1 text-lg leading-none text-chalk hover:bg-chalk/10 disabled:opacity-35">
         ↷
       </button>
     </>
@@ -152,7 +156,7 @@ function ExportPdfButton() {
         onClick={() => setOpen(true)}
         disabled={!hasProject}
         title="Export a marked-up PDF: this page, marked-up pages or the whole document"
-        className="rounded-md border border-chalk/60 px-2.5 py-1.5 text-sm font-medium whitespace-nowrap text-chalk hover:bg-white/10 disabled:opacity-40"
+        className="rounded-md border border-chalk/60 px-2.5 py-1.5 text-sm font-medium whitespace-nowrap text-chalk hover:bg-chalk/10 disabled:opacity-40"
       >
         Export PDF
       </button>
@@ -170,7 +174,7 @@ function SnapToggle() {
       aria-pressed={snap}
       data-testid="snap-toggle"
       title="Snap to the drawing's line ends, corners, midpoints and intersections while measuring (S). Hold Alt to draw freely."
-      className={`rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap ${snap ? 'bg-white/15 text-chalk' : 'text-foundation-grey hover:bg-white/10'}`}
+      className={`rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap ${snap ? 'bg-chalk/15 text-chalk' : 'text-foundation-grey hover:bg-chalk/10'}`}
     >
       Snap {snap ? 'on' : 'off'}
     </button>
@@ -185,7 +189,7 @@ function SettingsButton() {
         onClick={() => setOpen(true)}
         data-testid="settings-button"
         title="Settings: dimensions and snapping"
-        className="rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap text-chalk hover:bg-white/10"
+        className="rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap text-chalk hover:bg-chalk/10"
       >
         Settings
       </button>
@@ -206,11 +210,40 @@ function CompareButton() {
         disabled={!hasSheets}
         data-testid="compare-button"
         title="Compare this project with another version of the plans"
-        className="rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap text-chalk hover:bg-white/10 disabled:opacity-40"
+        className="rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap text-chalk hover:bg-chalk/10 disabled:opacity-40"
       >
         Compare
       </button>
       {open && <CompareModule onClose={() => setOpen(false)} />}
     </>
+  )
+}
+
+/** Night mode switch, top right of every Cyclo app (Cyclo tools standard). */
+function ThemeToggle() {
+  const theme = useTheme((s) => s.theme)
+  const setTheme = useTheme((s) => s.setTheme)
+  const dark = theme === 'dark'
+  const label = dark ? 'Switch to light mode' : 'Switch to dark mode'
+  return (
+    <button
+      onClick={() => setTheme(dark ? 'light' : 'dark')}
+      title={label}
+      aria-label={label}
+      aria-pressed={dark}
+      data-testid="theme-toggle"
+      className="grid h-8 w-8 place-items-center rounded-md text-chalk hover:bg-chalk/10"
+    >
+      {dark ? (
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+        </svg>
+      )}
+    </button>
   )
 }

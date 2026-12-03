@@ -1317,7 +1317,7 @@ function OldVersionBanner({ sheetId }: { sheetId: string }) {
         Open v{versionNumber(latest, supersedes)}
       </button>
       {hasContent && (
-        <button onClick={() => requestMove([sheetId])} className="rounded border border-graphite px-2 py-0.5 text-xs font-medium whitespace-nowrap hover:bg-white/40" data-testid="move-takeoffs">
+        <button onClick={() => requestMove([sheetId])} className="rounded border border-neutral-800 px-2 py-0.5 text-xs font-medium whitespace-nowrap hover:bg-white/40" data-testid="move-takeoffs">
           Move takeoffs to v{versionNumber(latest, supersedes)}
         </button>
       )}

@@ -38,7 +38,7 @@ function VersionsBox({ pending }: { pending: PendingVersions }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
-      <div className="flex max-h-[85vh] w-[46rem] flex-col rounded-lg border border-neutral-300 bg-white p-4 text-sm text-graphite" data-testid="versions-dialog" role="dialog" aria-labelledby="versions-title">
+      <div className="flex max-h-[85vh] w-[46rem] flex-col rounded-lg border border-neutral-300 bg-white p-4 text-sm text-neutral-800" data-testid="versions-dialog" role="dialog" aria-labelledby="versions-title">
         <h2 id="versions-title" className="text-base font-semibold">
           New versions of {n} sheet{n === 1 ? '' : 's'} found
         </h2>
@@ -75,7 +75,7 @@ function VersionsBox({ pending }: { pending: PendingVersions }) {
                 <select
                   value={old}
                   onChange={(e) => setChoice({ ...choice, [id]: e.target.value })}
-                  className={`w-52 rounded border px-1 py-0.5 text-xs ${old ? 'border-graphite' : 'border-neutral-300 text-neutral-500'}`}
+                  className={`w-52 rounded border px-1 py-0.5 text-xs ${old ? 'border-neutral-800' : 'border-neutral-300 text-neutral-500'}`}
                   aria-label={`Which sheet ${name(id)} replaces`}
                   data-testid="versions-replaces"
                 >

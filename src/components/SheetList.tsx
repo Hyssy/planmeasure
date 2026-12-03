@@ -63,7 +63,7 @@ export default function SheetList() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search number or title"
             aria-label="Search sheets"
-            className="w-full rounded border border-neutral-300 px-2 py-1 text-sm focus:border-graphite focus:outline-none"
+            className="w-full rounded border border-neutral-300 px-2 py-1 text-sm focus:border-neutral-800 focus:outline-none"
           />
         </div>
       )}
@@ -99,7 +99,7 @@ function SheetItem({ sheet, index, older }: { sheet: SheetMeta; index: number; o
       {version > 0 && (
         <div className="mb-1.5 flex items-center gap-1.5" data-testid="version-badge">
           <span className="rounded bg-graphite px-1.5 py-0.5 text-xs font-semibold text-chalk">v{version}</span>
-          <span className="text-xs font-semibold text-graphite">New version</span>
+          <span className="text-xs font-semibold text-neutral-800">New version</span>
         </div>
       )}
       <button onClick={() => selectSheet(sheet.id)} className="block w-full text-left" aria-label={`Open ${sheetName(label, index)}`}>
@@ -229,7 +229,7 @@ function OlderVersions({ sheet, older }: { sheet: SheetMeta; older: SheetMeta[] 
             </li>
           ))}
           <li>
-            <button onClick={() => unmark(sheet.id)} className="text-[11px] text-neutral-500 hover:text-graphite hover:underline" title="Show this sheet and its previous version as two separate sheets">
+            <button onClick={() => unmark(sheet.id)} className="text-[11px] text-neutral-500 hover:text-neutral-800 hover:underline" title="Show this sheet and its previous version as two separate sheets">
               Not a new version? Separate them
             </button>
           </li>
@@ -265,14 +265,14 @@ function LabelEditor(props: { sheet: SheetMeta; label: SheetLabel | undefined; o
         onChange={(e) => setNumber(e.target.value)}
         placeholder="Sheet number, e.g. A-101"
         aria-label="Sheet number"
-        className="w-full rounded border border-neutral-300 px-1.5 py-1 text-sm font-semibold focus:border-graphite focus:outline-none"
+        className="w-full rounded border border-neutral-300 px-1.5 py-1 text-sm font-semibold focus:border-neutral-800 focus:outline-none"
       />
       <input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Title, e.g. Ground floor plan"
         aria-label="Sheet title"
-        className="w-full rounded border border-neutral-300 px-1.5 py-1 text-xs focus:border-graphite focus:outline-none"
+        className="w-full rounded border border-neutral-300 px-1.5 py-1 text-xs focus:border-neutral-800 focus:outline-none"
       />
       {candidates.length > 0 && (
         <label className="block text-[11px] text-neutral-600">
@@ -280,7 +280,7 @@ function LabelEditor(props: { sheet: SheetMeta; label: SheetLabel | undefined; o
           <select
             value={versionOf}
             onChange={(e) => setVersionOf(e.target.value)}
-            className="mt-0.5 w-full rounded border border-neutral-300 px-1 py-0.5 text-xs text-graphite"
+            className="mt-0.5 w-full rounded border border-neutral-300 px-1 py-0.5 text-xs text-neutral-800"
             data-testid="version-of"
           >
             <option value="">— no —</option>

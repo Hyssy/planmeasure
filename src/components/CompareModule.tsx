@@ -72,7 +72,7 @@ export default function CompareModule({ onClose, versionPairs }: { onClose: () =
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="max-h-[85vh] w-[36rem] overflow-y-auto rounded-lg border border-neutral-300 bg-white p-4 text-sm text-graphite" data-testid="compare-setup" role="dialog">
+      <div className="max-h-[85vh] w-[36rem] overflow-y-auto rounded-lg border border-neutral-300 bg-white p-4 text-sm text-neutral-800" data-testid="compare-setup" role="dialog">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold">Compare revisions</h2>
           <button onClick={onClose} className="rounded px-2 hover:bg-neutral-100" aria-label="Close">
@@ -338,19 +338,19 @@ function CompareView(props: { pairs: Pair[]; projectIs: 'new' | 'old'; onBack: (
   const addedHere = added?.key === key ? added.n : null
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-white text-sm text-graphite" data-testid="compare-view">
+    <div className="fixed inset-0 z-50 flex flex-col bg-white text-sm text-neutral-800" data-testid="compare-view">
       <div className="flex flex-wrap items-center gap-3 bg-graphite px-3 py-2 text-chalk">
         <span className="font-bold">Compare revisions</span>
-        <button onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0} className="rounded px-2 py-0.5 hover:bg-white/10 disabled:opacity-30" aria-label="Previous sheet">
+        <button onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0} className="rounded px-2 py-0.5 hover:bg-chalk/10 disabled:opacity-30" aria-label="Previous sheet">
           ‹
         </button>
         <span data-testid="compare-sheet">
           {nameOf(pair)} <span className="text-foundation-grey">({index + 1} of {compared.length})</span>
         </span>
-        <button onClick={() => setIndex((i) => Math.min(compared.length - 1, i + 1))} disabled={index >= compared.length - 1} className="rounded px-2 py-0.5 hover:bg-white/10 disabled:opacity-30" aria-label="Next sheet">
+        <button onClick={() => setIndex((i) => Math.min(compared.length - 1, i + 1))} disabled={index >= compared.length - 1} className="rounded px-2 py-0.5 hover:bg-chalk/10 disabled:opacity-30" aria-label="Next sheet">
           ›
         </button>
-        <div className="h-5 w-px bg-white/20" />
+        <div className="h-5 w-px bg-chalk/20" />
         {(['slider', 'flicker', 'overlay'] as Mode[]).map((m) => (
           <button
             key={m}
@@ -359,7 +359,7 @@ function CompareView(props: { pairs: Pair[]; projectIs: 'new' | 'old'; onBack: (
               if (m === 'flicker') setFlickOn(true)
             }}
             aria-pressed={mode === m}
-            className={`rounded px-2.5 py-1 ${mode === m ? 'bg-accent text-graphite' : 'hover:bg-white/10'}`}
+            className={`rounded px-2.5 py-1 ${mode === m ? 'bg-accent text-graphite' : 'hover:bg-chalk/10'}`}
             data-testid={`compare-mode-${m}`}
             title={m === 'flicker' ? 'Swap between the old and new version so small changes jump out' : undefined}
           >
@@ -367,8 +367,8 @@ function CompareView(props: { pairs: Pair[]; projectIs: 'new' | 'old'; onBack: (
           </button>
         ))}
         {mode === 'flicker' && (
-          <span className="flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 text-xs" data-testid="flicker-controls">
-            <button onClick={() => setFlickOn(!flickOn)} className="rounded px-1.5 py-0.5 hover:bg-white/10" data-testid="flicker-play">
+          <span className="flex items-center gap-1 rounded bg-chalk/10 px-1.5 py-0.5 text-xs" data-testid="flicker-controls">
+            <button onClick={() => setFlickOn(!flickOn)} className="rounded px-1.5 py-0.5 hover:bg-chalk/10" data-testid="flicker-play">
               {flickOn ? 'Pause' : 'Play'}
             </button>
             <select value={flickMs} onChange={(e) => setFlickMs(Number(e.target.value))} className="rounded bg-graphite px-1 py-0.5 text-chalk" aria-label="Flicker speed" data-testid="flicker-speed">
@@ -385,10 +385,10 @@ function CompareView(props: { pairs: Pair[]; projectIs: 'new' | 'old'; onBack: (
           <input type="checkbox" checked={highlight} onChange={(e) => setHighlight(e.target.checked)} /> Highlight changes
         </label>
         <div className="ml-auto flex items-center gap-2">
-          <button onClick={props.onBack} className="rounded px-2.5 py-1 hover:bg-white/10">
+          <button onClick={props.onBack} className="rounded px-2.5 py-1 hover:bg-chalk/10">
             {props.backLabel}
           </button>
-          <button onClick={props.onClose} className="rounded border border-chalk/60 px-2.5 py-1 hover:bg-white/10" data-testid="compare-close">
+          <button onClick={props.onClose} className="rounded border border-chalk/60 px-2.5 py-1 hover:bg-chalk/10" data-testid="compare-close">
             Close
           </button>
         </div>

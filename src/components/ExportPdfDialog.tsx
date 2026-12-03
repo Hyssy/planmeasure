@@ -32,7 +32,7 @@ export default function ExportPdfDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <div className="w-[26rem] rounded-lg border border-neutral-300 bg-white p-4 text-sm text-graphite" data-testid="export-pdf-dialog" onKeyDown={(e) => e.key === 'Escape' && !busy && onClose()}>
+      <div className="w-[26rem] rounded-lg border border-neutral-300 bg-white p-4 text-sm text-neutral-800" data-testid="export-pdf-dialog" onKeyDown={(e) => e.key === 'Escape' && !busy && onClose()}>
         <h2 className="text-base font-semibold">Export marked-up PDF</h2>
         <p className="mt-1 text-xs text-neutral-500">
           Shapes are drawn into the pages (flattened). The original drawings stay as sharp as before.

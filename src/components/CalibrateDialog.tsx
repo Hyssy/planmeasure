@@ -47,7 +47,7 @@ export default function CalibrateDialog({ distPt, onApply, onCancel, target }: P
           <input
             autoFocus
             inputMode="decimal"
-            className="min-w-0 flex-1 rounded border border-neutral-300 px-2 py-1.5 tabular-nums focus:border-graphite focus:outline-none"
+            className="min-w-0 flex-1 rounded border border-neutral-300 px-2 py-1.5 tabular-nums focus:border-neutral-800 focus:outline-none"
             placeholder={unit === 'mm' ? 'e.g. 3600' : 'e.g. 3.6'}
             value={value}
             onChange={(e) => setValue(e.target.value)}

@@ -48,6 +48,53 @@
 
   /* One family: Diatype when licensed for web; Arial (the guide's fallback) until then */
   --font-sans: Arial, Helvetica, sans-serif;
+
+  /* Cyclo tools standard: square, 2px corners on controls (not the website's pills or 20px cards) */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+}
+
+/*
+ * Dark mode (Cyclo tools standard). The header bar goes near-black, panels
+ * become Graphite and text Chalk. Only shared shades are swapped, so every
+ * screen follows. Plans stay white paper so drawings read correctly.
+ * Graphite stays dark (it's the text colour on orange buttons); white and the
+ * neutral scale flip; orange tints used as backgrounds go deep.
+ */
+:root {
+  color-scheme: light;
+}
+/* Tailwind's plain `rounded` is a fixed 4px; the standard is 2px */
+.rounded {
+  border-radius: 2px;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-graphite: #141414; /* header bar; text on orange */
+  --color-white: #282828; /* panels, dialogs, inputs: Graphite */
+  --color-neutral-50: #232323;
+  --color-neutral-100: #1c1c1c; /* app ground */
+  --color-neutral-200: #3a3a38; /* dividers; plan background */
+  --color-neutral-300: #57534d; /* borders */
+  --color-neutral-400: #8a857c;
+  --color-neutral-500: #aaa59c; /* secondary text: Foundation Grey, 6:1 on Graphite */
+  --color-neutral-600: #c0bcb4;
+  --color-neutral-700: #d6d6ca;
+  --color-neutral-800: #e5e5db; /* text: Chalk */
+  --color-neutral-900: #f2f2ed;
+  --color-neutral-950: #f8f8f6;
+  --color-accent-text: #feaa72; /* readable orange text on dark */
+  --color-signal-orange-4: #4a2a17; /* warning / selection fill */
+  --color-steel-blue-4: #2f383a; /* "confirmed" fill */
+  --color-steel-blue-3: #4b5658;
+  --color-red-50: #3b1d1a;
+  --color-red-300: #7a2e28;
+  --color-red-600: #e5534b;
+  --color-red-700: #f19a90;
+  --color-red-800: #f5b4ab;
 }
 
 html,
@@ -58,8 +105,8 @@ body,
 }
 
 body {
-  background: var(--color-chalk-3);
-  color: var(--color-graphite);
+  background: var(--color-neutral-100);
+  color: var(--color-neutral-800);
   font-family: var(--font-sans);
   letter-spacing: -0.01em; /* the guide's body tracking (-10) */
   overscroll-behavior: none;
@@ -68,7 +115,7 @@ body {
 
 /* Keyboard focus: 2px Graphite (the guide's focus-ring token) */
 :focus-visible {
-  outline: 2px solid var(--color-graphite);
+  outline: 2px solid var(--color-neutral-800);
   outline-offset: 2px;
 }
 header :focus-visible {
@@ -84,7 +131,7 @@ header :focus-visible {
     font-size: 12px;
     font-weight: 700;
     letter-spacing: -0.01em;
-    color: var(--color-graphite);
+    color: var(--color-neutral-800);
   }
   .section-label::before {
     content: '';

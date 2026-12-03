@@ -6,7 +6,7 @@ export default function CollapsedRail(props: { side: 'left' | 'right'; label: st
       data-testid={props.testId}
       title={`Show ${props.label.toLowerCase()}`}
       aria-label={`Show ${props.label.toLowerCase()}`}
-      className={`flex w-7 shrink-0 flex-col items-center gap-2 bg-white py-2 text-xs font-bold text-graphite hover:bg-neutral-100 ${
+      className={`flex w-7 shrink-0 flex-col items-center gap-2 bg-white py-2 text-xs font-bold text-neutral-800 hover:bg-neutral-100 ${
         props.side === 'left' ? 'border-r' : 'border-l'
       } border-neutral-300`}
     >
@@ -25,7 +25,7 @@ export function CollapseButton(props: { side: 'left' | 'right'; label: string; o
       data-testid={props.testId}
       title={`Hide ${props.label.toLowerCase()}`}
       aria-label={`Hide ${props.label.toLowerCase()}`}
-      className="rounded px-1.5 text-base leading-none text-neutral-500 hover:bg-neutral-100 hover:text-graphite"
+      className="rounded px-1.5 text-base leading-none text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800"
     >
       {props.side === 'left' ? '‹' : '›'}
     </button>

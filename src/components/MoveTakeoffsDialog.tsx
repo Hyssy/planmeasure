@@ -200,7 +200,7 @@ function MoveBox({ request }: { request: string[] }) {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
-      <div className="w-[36rem] rounded-lg border border-neutral-300 bg-white p-4 text-sm text-graphite" data-testid="move-dialog" role="dialog">
+      <div className="w-[36rem] rounded-lg border border-neutral-300 bg-white p-4 text-sm text-neutral-800" data-testid="move-dialog" role="dialog">
         {children}
       </div>
     </div>

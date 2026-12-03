@@ -8,7 +8,7 @@ export function InstallButton() {
   return (
     <button
       onClick={() => void installApp()}
-      className="rounded-md border border-chalk/40 px-2.5 py-1.5 text-sm font-medium whitespace-nowrap text-chalk hover:bg-white/10"
+      className="rounded-md border border-chalk/40 px-2.5 py-1.5 text-sm font-medium whitespace-nowrap text-chalk hover:bg-chalk/10"
       title="Install CycloMeasure as a desktop app: its own window and icon, and it works offline"
       data-testid="install-app"
     >
@@ -23,7 +23,7 @@ export function UpdateBanner() {
   if (!ready) return null
   return (
     <div
-      className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm text-graphite"
+      className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-800"
       role="status"
       data-testid="update-banner"
     >

@@ -42,7 +42,7 @@ export function RegionScaleDialog(props: { onRatio: (ratio: number) => void; onC
   return (
     <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/30" onPointerDown={(e) => e.stopPropagation()}>
       <div
-        className="w-96 cursor-default rounded-lg border border-neutral-300 bg-white p-4 text-sm text-graphite"
+        className="w-96 cursor-default rounded-lg border border-neutral-300 bg-white p-4 text-sm text-neutral-800"
         role="dialog"
         data-testid="region-dialog"
         onKeyDown={(e) => e.key === 'Escape' && props.onCancel()}

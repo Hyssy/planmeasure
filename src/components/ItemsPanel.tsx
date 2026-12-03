@@ -254,7 +254,7 @@ function NewItemForm({ onDone }: { onDone: () => void }) {
         onChange={(e) => setName(e.target.value)}
         placeholder="Name, e.g. Internal wall – plasterboard"
         aria-label="Item name"
-        className="w-full rounded border border-neutral-300 px-2 py-1 focus:border-graphite focus:outline-none"
+        className="w-full rounded border border-neutral-300 px-2 py-1 focus:border-neutral-800 focus:outline-none"
       />
       <div className="flex gap-2">
         <select
@@ -276,7 +276,7 @@ function NewItemForm({ onDone }: { onDone: () => void }) {
         onChange={(e) => setTrade(e.target.value)}
         placeholder="Trade (optional), e.g. Plastering"
         aria-label="Trade"
-        className="w-full rounded border border-neutral-300 px-2 py-1 focus:border-graphite focus:outline-none"
+        className="w-full rounded border border-neutral-300 px-2 py-1 focus:border-neutral-800 focus:outline-none"
       />
       <div className="flex justify-end gap-1">
         <button type="button" onClick={onDone} className="rounded px-2 py-1 text-xs hover:bg-neutral-200">
@@ -318,7 +318,7 @@ function EditItemForm({ item, onDone, wholeGroup }: { item: Item; onDone: () => 
             value={name}
             onChange={(e) => setName(e.target.value)}
             aria-label="Item name"
-            className="min-w-0 flex-1 rounded border border-neutral-300 px-2 py-1 focus:border-graphite focus:outline-none"
+            className="min-w-0 flex-1 rounded border border-neutral-300 px-2 py-1 focus:border-neutral-800 focus:outline-none"
           />
           <ColourPicker value={colour} onChange={setColour} />
         </div>
@@ -327,7 +327,7 @@ function EditItemForm({ item, onDone, wholeGroup }: { item: Item; onDone: () => 
           onChange={(e) => setTrade(e.target.value)}
           placeholder="Trade (optional)"
           aria-label="Trade"
-          className="w-full rounded border border-neutral-300 px-2 py-1 focus:border-graphite focus:outline-none"
+          className="w-full rounded border border-neutral-300 px-2 py-1 focus:border-neutral-800 focus:outline-none"
         />
         <div className="flex items-center justify-between">
           <button

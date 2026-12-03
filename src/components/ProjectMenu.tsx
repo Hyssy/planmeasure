@@ -26,7 +26,7 @@ export default function ProjectMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         data-testid="project-menu"
-        className="flex max-w-56 items-center gap-1 rounded-md border border-chalk/40 px-2.5 py-1.5 text-sm text-chalk hover:bg-white/10"
+        className="flex max-w-56 items-center gap-1 rounded-md border border-chalk/40 px-2.5 py-1.5 text-sm text-chalk hover:bg-chalk/10"
         title="Projects: rename, switch, export or import"
       >
         <span className="truncate">{projectId ? projectName : 'No project'}</span>
@@ -69,7 +69,7 @@ function MenuPanel({ onClose }: { onClose: () => void }) {
   const others = (projects ?? []).filter((p) => p.id !== projectId)
 
   return (
-    <div className="absolute top-full left-0 z-50 mt-1 w-80 rounded-lg border border-neutral-300 bg-white p-3 text-sm text-graphite" data-testid="project-panel">
+    <div className="absolute top-full left-0 z-50 mt-1 w-80 rounded-lg border border-neutral-300 bg-white p-3 text-sm text-neutral-800" data-testid="project-panel">
       {projectId && (
         <form
           onSubmit={(e) => {
@@ -85,7 +85,7 @@ function MenuPanel({ onClose }: { onClose: () => void }) {
               onChange={(e) => setName(e.target.value)}
               onBlur={() => renameProject(name)}
               aria-label="Project name"
-              className="mt-1 block w-full rounded border border-neutral-300 px-2 py-1 text-sm font-normal text-graphite focus:border-graphite focus:outline-none"
+              className="mt-1 block w-full rounded border border-neutral-300 px-2 py-1 text-sm font-normal text-neutral-800 focus:border-neutral-800 focus:outline-none"
             />
           </label>
         </form>

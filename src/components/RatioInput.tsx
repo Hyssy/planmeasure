@@ -25,7 +25,7 @@ export default function RatioInput(props: { initial?: string; onApply: (ratio: n
           placeholder="e.g. 150"
           aria-label="Scale ratio"
           aria-invalid={showError}
-          className={`w-20 rounded border bg-white px-1.5 py-1 tabular-nums focus:outline-none ${showError ? 'border-red-600' : 'border-neutral-300 focus:border-graphite'}`}
+          className={`w-20 rounded border bg-white px-1.5 py-1 tabular-nums focus:outline-none ${showError ? 'border-red-600' : 'border-neutral-300 focus:border-neutral-800'}`}
           data-testid={props.testId}
         />
       </label>
