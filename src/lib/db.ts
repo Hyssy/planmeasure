@@ -63,6 +63,11 @@ export async function savePdf(projectId: string, fileId: string, blob: Blob): Pr
   await db.pdfs.put({ key: `${projectId}|${fileId}`, projectId, fileId, blob })
 }
 
+/** Forget a PDF the project no longer uses (all its pages were removed). */
+export async function deletePdf(projectId: string, fileId: string): Promise<void> {
+  await db.pdfs.delete(`${projectId}|${fileId}`)
+}
+
 /** Save a project's data (everything except the PDFs, which are saved as they're opened). */
 export async function saveProjectData(projectId: string, data: ProjectData): Promise<void> {
   await db.transaction('rw', db.projects, db.projectData, async () => {

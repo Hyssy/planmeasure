@@ -28,6 +28,7 @@ import {
 } from './lib/scale'
 import { detectSheetLabel } from './lib/sheetLabel'
 import { MARKUP_COLOURS, textBlockSize, type Markup, type MarkupType } from './lib/markup'
+import { removeSheets, withoutKeys } from './lib/removeSheets'
 import { addRotation, rotateBox, rotatedSize, rotateMarkups, rotateTakeoffs } from './lib/rotate'
 import { groupOf, ITEM_COLOURS, itemForSheet, KIND_LABEL, type Item, type SheetScaleInfo, type Takeoff, type TakeoffKind } from './lib/takeoff'
 import type { Point } from './lib/scale'
@@ -178,6 +179,8 @@ interface AppState {
   confirmScale: (sheetId: string) => void
   clearScale: (sheetId: string) => void
   setLabel: (sheetId: string, number: string, title: string) => void
+  /** Remove pages from the project, with everything drawn on them. A PDF with no pages left is dropped. */
+  removeSheets: (ids: string[]) => void
   /** Turn a sheet a quarter turn (90 clockwise, -90 anticlockwise); everything drawn on it turns too. */
   rotateSheet: (sheetId: string, by: 90 | -90 | 180) => void
 
@@ -1001,6 +1004,54 @@ export const useApp = create<AppState>((set, get) => ({
     set(layer === 'takeoffs'
       ? { showTakeoffs: visible, ...(visible ? {} : { selectedTakeoffId: null, cutoutFor: null }) }
       : { showMarkups: visible, ...(visible ? {} : { selectedMarkupId: null }) }),
+
+  removeSheets: (list) => {
+    const s = get()
+    const ids = new Set(list)
+    if (!ids.size) return
+    const out = removeSheets(s, ids)
+    const keep = (snapshot: Snapshot): Snapshot => {
+      const r = removeSheets({ ...s, items: snapshot.items, takeoffs: snapshot.takeoffs, markups: snapshot.markups }, ids)
+      return { items: r.items, takeoffs: r.takeoffs, markups: r.markups }
+    }
+    // the next sheet in the list takes the place of a removed selected sheet
+    let selected = s.selectedSheetId
+    if (selected && ids.has(selected)) {
+      const at = s.sheets.findIndex((sh) => sh.id === selected)
+      selected = s.sheets.slice(at).find((sh) => !ids.has(sh.id))?.id ?? out.sheets[out.sheets.length - 1]?.id ?? null
+    }
+    const pendingVersions = s.pendingVersions && {
+      matches: s.pendingVersions.matches.filter((m) => !ids.has(m.newId) && !ids.has(m.oldId)),
+      added: s.pendingVersions.added.filter((id) => !ids.has(id)),
+      existing: s.pendingVersions.existing.filter((id) => !ids.has(id)),
+    }
+    set({
+      sheets: out.sheets,
+      files: s.files.filter((f) => out.files.some((o) => o.fileId === f.fileId)),
+      items: out.items,
+      takeoffs: out.takeoffs,
+      markups: out.markups,
+      scaleRegions: out.scaleRegions,
+      supersedes: out.supersedes,
+      labels: withoutKeys(s.labels, ids),
+      scales: withoutKeys(s.scales, ids),
+      detections: withoutKeys(s.detections, ids),
+      thumbnails: withoutKeys(s.thumbnails, ids),
+      selectedSheetId: selected,
+      past: s.past.map(keep),
+      future: s.future.map(keep),
+      activeItemId: out.items.some((i) => i.id === s.activeItemId) ? s.activeItemId : null,
+      selectedTakeoffId: out.takeoffs.some((t) => t.id === s.selectedTakeoffId) ? s.selectedTakeoffId : null,
+      selectedMarkupId: out.markups.some((m) => m.id === s.selectedMarkupId) ? s.selectedMarkupId : null,
+      cutoutFor: null,
+      pendingRegion: s.pendingRegion && ids.has(s.pendingRegion.sheetId) ? null : s.pendingRegion,
+      pendingVersions: pendingVersions && (pendingVersions.added.length ? pendingVersions : null),
+      compareRequest: null,
+      moveRequest: null,
+    })
+    const projectId = s.projectId
+    if (projectId) for (const f of out.removedFiles) void db.deletePdf(projectId, f).catch((err) => console.error('Removing stored PDF failed', err))
+  },
 
   rotateSheet: (sheetId, by) => {
     const s = get()
