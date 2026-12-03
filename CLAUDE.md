@@ -93,7 +93,8 @@ A browser-based PDF takeoff and markup tool for construction plans (architectura
 - Centre: plan viewer with smooth zoom and pan (mouse wheel and trackpad).
 - Top: tool bar (Select, Pan, Calibrate, Linear, Area, Count, Markup tools).
 - Right: Items/quantities panel.
-- Keyboard shortcuts: Esc cancels, Enter finishes a shape, Ctrl+Z / Ctrl+Y undo/redo, Space+drag pans.
+- Keyboard shortcuts: tools by letter (V H C M L A P N K), 1/2/3 drawing style, 1–8 markup type (in Markup), Esc cancels, Enter finishes a shape, Backspace removes a point, Delete deletes, Ctrl+Z / Ctrl+Y undo/redo, Space+drag pans, + / − / 0 zoom and fit, R / Shift+R rotate, Page Down / Page Up next/previous sheet, S snap, F focus, **?** lists them all. Tools and shortcuts are defined once in `src/shortcuts.ts` (toolbar, menu, key handler and the "?" list read from it).
+- **Right-click menu** (added by Jordan, `ContextMenu.tsx`, built in `PlanViewer.tsx`): on a shape — draw more of its item, add a cut-out, flip dimension side, delete; on a markup — edit text, delete; while drawing — finish, remove last point, cancel. Always: Tool, Drawing style, Draw into item (or a new one), Markup type, Snap, Show layers, zoom/fit/actual size, rotate, focus, undo/redo, keyboard shortcuts. Shortcut keys are shown beside each entry.
 - **Collapsible panels** (added by Jordan): the sheet list, items panel and scale bar each collapse (‹ › ˄), leaving a thin labelled strip to reopen them. **Focus** (button top-right of the plan, or **F**) hides all three and slims the header to one row; pressing again restores the previous layout. **Full screen** uses the browser's full-screen mode. The plan stays centred as panels change; the scale shows in the bottom info bar while the scale bar is hidden. Panel choices are remembered in the browser (not in the project).
 
 ## Build plan (do one phase at a time)

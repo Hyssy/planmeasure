@@ -1,3 +1,7 @@
+import { markupTypeChoice } from './lib/markup'
+import { markupTypeForKey, TOOL_KEYS, useShortcutsHelp } from './shortcuts'
+import { sheetGroups } from './lib/versions'
+import ShortcutsDialog from './components/ShortcutsDialog'
 import { useEffect, useState } from 'react'
 import AddPlansDialog from './components/AddPlansDialog'
 import VersionsDialog, { CompareRequest } from './components/VersionsDialog'
@@ -10,11 +14,8 @@ import ScaleBar from './components/ScaleBar'
 import SheetList from './components/SheetList'
 import Toolbar from './components/Toolbar'
 import { usePanels } from './panels'
-import { DRAW_STYLES, useApp, type Tool } from './store'
+import { DRAW_STYLES, useApp } from './store'
 
-const TOOL_KEYS: Record<string, Tool> = {
-  v: 'select', h: 'pan', c: 'calibrate', m: 'measure', l: 'linear', a: 'area', p: 'perimeter', n: 'count', k: 'markup',
-}
 
 export default function App() {
   const scaleBarOpen = usePanels((s) => s.open.scaleBar)
@@ -49,6 +50,26 @@ export default function App() {
       if ((key === '1' || key === '2' || key === '3') && (st.tool === 'linear' || st.tool === 'area' || st.tool === 'perimeter')) {
         const style = (['polygon', 'rectangle', 'freehand'] as const)[Number(key) - 1]
         if (DRAW_STYLES[st.tool].includes(style)) st.setDrawStyle(st.tool, style)
+        return
+      }
+      if (st.tool === 'markup' && markupTypeForKey(key)) {
+        st.setMarkupOptions(markupTypeChoice(markupTypeForKey(key)!, st.markupOptions.colour))
+        return
+      }
+      if (e.key === '?') {
+        useShortcutsHelp.getState().setOpen(true)
+        return
+      }
+      if (key === 'r' && st.selectedSheetId) {
+        st.rotateSheet(st.selectedSheetId, e.shiftKey ? -90 : 90)
+        return
+      }
+      if (e.key === 'PageDown' || e.key === 'PageUp') {
+        e.preventDefault()
+        const order = sheetGroups(st.sheets.map((x) => x.id), st.supersedes).map((g) => g.current)
+        const at = order.indexOf(st.selectedSheetId ?? '')
+        const next = order[at + (e.key === 'PageDown' ? 1 : -1)]
+        if (next) st.selectSheet(next)
         return
       }
       if (key === 'f') {
@@ -139,6 +160,7 @@ export default function App() {
           </button>
         </div>
       )}
+      <ShortcutsDialog />
       <AddPlansDialog />
       <VersionsDialog />
       <CompareRequest />

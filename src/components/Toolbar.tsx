@@ -8,24 +8,10 @@ import CompareModule from './CompareModule'
 import SettingsDialog from './SettingsDialog'
 import ProjectMenu from './ProjectMenu'
 import { useTheme } from '../theme'
+import { TOOLS } from '../shortcuts'
 
-const TOOL_GROUPS: { id: Tool; label: string; key: string; hint: string }[][] = [
-  [
-    { id: 'select', label: 'Select', key: 'V', hint: 'Select, change or delete shapes' },
-    { id: 'pan', label: 'Pan', key: 'H', hint: 'Drag to move around the plan' },
-  ],
-  [
-    { id: 'calibrate', label: 'Calibrate', key: 'C', hint: 'Set the scale from a dimension you know' },
-    { id: 'measure', label: 'Measure', key: 'M', hint: 'Measure a distance (not saved)' },
-  ],
-  [
-    { id: 'linear', label: 'Linear', key: 'L', hint: 'Take off lengths: walls, skirting, pipes' },
-    { id: 'area', label: 'Area', key: 'A', hint: 'Take off areas: floors, ceilings' },
-    { id: 'perimeter', label: 'Perimeter', key: 'P', hint: 'Take off the edge length of a room' },
-    { id: 'count', label: 'Count', key: 'N', hint: 'Count items: lights, doors, fixtures' },
-  ],
-  [{ id: 'markup', label: 'Markup', key: 'K', hint: 'Clouds, arrows, text, highlights and more' }],
-]
+const toolGroup = (ids: Tool[]) => TOOLS.filter((t) => ids.includes(t.id))
+const TOOL_GROUPS = [toolGroup(['select', 'pan']), toolGroup(['calibrate', 'measure']), toolGroup(['linear', 'area', 'perimeter', 'count']), toolGroup(['markup'])]
 
 export default function Toolbar() {
   const openFiles = useApp((s) => s.requestOpenFiles)

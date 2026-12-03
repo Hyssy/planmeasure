@@ -6,14 +6,16 @@ import { distancePt, equivalentRatio, formatLength, formatRatio, mmPerPtFromRati
 import { describePaperSize } from '../lib/units'
 import { ACTUAL_SIZE_SCALE, fitView, screenToPage, zoomAt, type View } from '../lib/view'
 import { distanceToPolyline, pointInPolygon, polygonAreaPt2, rectCorners, simplifyPath } from '../lib/geometry'
-import { formatQuantity, ITEM_COLOURS, KIND_LABEL, takeoffQuantity, type Takeoff, type TakeoffKind } from '../lib/takeoff'
+import { formatQuantity, groupOf, ITEM_COLOURS, KIND_LABEL, takeoffQuantity, type Takeoff, type TakeoffKind } from '../lib/takeoff'
 import { isFocused, usePanels } from '../panels'
 import { regionFor } from '../lib/scaleRegions'
 import RegionBoxes, { RegionScaleDialog } from './RegionBoxes'
 import { findImageSnap, findSnap, SegmentIndex, SNAP_LABEL, type Segment, type Snap } from '../lib/snap'
 import { getSnapSource, imageTileAt, type SnapSource } from '../lib/snapSource'
 import SnapMarkerLayer from './SnapMarker'
-import { isTakeoffTool, scaleForPoints, useApp, type DrawStyle } from '../store'
+import { DRAW_STYLES, isTakeoffTool, scaleForPoints, useApp, type DrawStyle } from '../store'
+import ContextMenu, { type MenuEntry } from './ContextMenu'
+import { TOOLS, useShortcutsHelp } from '../shortcuts'
 import TakeoffLayer, { type TakeoffDraft } from './TakeoffLayer'
 import MarkupLayer, { PrimitivesShape } from './MarkupLayer'
 import { shapeDimensions } from '../lib/dimensions'
@@ -21,7 +23,7 @@ import { screenLook } from '../lib/dimensionLooks'
 import AreaBoxes from './AreaBoxes'
 import { areaFromPoints, FIELD_LABEL } from '../lib/labelAreas'
 import { measureScreenText } from '../lib/measureText'
-import { markupHandles, markupPrimitives, type Markup, type MarkupType } from '../lib/markup'
+import { markupTypeChoice, MARKUP_LABEL, MARKUP_TYPES, markupHandles, markupPrimitives, type Markup, type MarkupType } from '../lib/markup'
 import CalibrateDialog from './CalibrateDialog'
 import MeasureOverlay, { type OverlayLine } from './MeasureOverlay'
 
@@ -361,6 +363,18 @@ export default function PlanViewer({ sheet }: Props) {
     }
   }
 
+  // ---- Zoom buttons ----
+  const zoomCentre = (factor: number) => {
+    const v = viewRef.current
+    if (!v) return
+    const { w, h } = getBoxSize()
+    setView(zoomAt(v, factor, w / 2, h / 2))
+  }
+  const actualSize = () => {
+    const v = viewRef.current
+    if (v) zoomCentre(ACTUAL_SIZE_SCALE / v.scale)
+  }
+
   // Space held = temporary pan; keyboard shortcuts for drawing.
   const spaceHeld = useRef(false)
   const [spaceDown, setSpaceDown] = useState(false)
@@ -386,7 +400,12 @@ export default function PlanViewer({ sheet }: Props) {
       deleteTakeoff(selectedId)
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && !draft.length && selectedMarkupId) {
       e.preventDefault()
-      deleteMarkup(selectedMarkupId)
+      deleteMarkup(selectedMarkupId)    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === '+' || e.key === '=')) {
+      zoomCentre(1.25)
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === '-' || e.key === '_')) {
+      zoomCentre(1 / 1.25)
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '0') {
+      fit()
     }
   }
   // Keep the window listener pointing at the latest handler (it reads current drawing state).
@@ -984,16 +1003,130 @@ export default function PlanViewer({ sheet }: Props) {
                   : 'Click to add points · Enter or double-click to finish · Backspace removes a point'
   const noScaleWarning = isTakeoffTool(tool) && tool !== 'count' && !scale
 
-  // ---- Zoom buttons ----
-  const zoomCentre = (factor: number) => {
-    const v = viewRef.current
-    if (!v) return
-    const { w, h } = getBoxSize()
-    setView(zoomAt(v, factor, w / 2, h / 2))
+
+
+  // ---- Right-click menu ----
+  const menuEntries = (m: { takeoffId: string | null; markupId: string | null }): MenuEntry[] => {
+    const st = useApp.getState()
+    const panels = usePanels.getState()
+    const out: MenuEntry[] = []
+    if (draft.length) {
+      out.push(
+        { heading: 'Drawing' },
+        { label: 'Finish shape', keys: 'Enter', onSelect: () => finishShape(), testId: 'menu-finish' },
+        { label: 'Remove last point', keys: 'Backspace', onSelect: () => setDraft((d) => d.slice(0, -1)) },
+        { label: 'Cancel', keys: 'Esc', onSelect: resetDrawing },
+        'divider',
+      )
+    } else if (m.takeoffId) {
+      const t = takeoffs.find((x) => x.id === m.takeoffId)
+      const item = t && itemsById.get(t.itemId)
+      if (t && item) {
+        out.push({ heading: `${item.name} · ${KIND_LABEL[item.kind]}` })
+        out.push({ label: `Draw more ${item.name}`, keys: KIND_KEY[item.kind], onSelect: () => st.activateItem(item.id) })
+        if (item.kind === 'area') out.push({ label: 'Add a cut-out', onSelect: () => st.startCutout(t.id) })
+        if (item.kind !== 'count') out.push({ label: 'Flip dimension side', onSelect: () => updateTakeoff(t.id, { dimFlip: !t.dimFlip }) })
+        out.push({ label: 'Delete shape', keys: 'Delete', danger: true, onSelect: () => deleteTakeoff(t.id), testId: 'menu-delete' }, 'divider')
+      }
+    } else if (m.markupId) {
+      const mk = markups.find((x) => x.id === m.markupId)
+      if (mk) {
+        out.push({ heading: `Markup · ${MARKUP_LABEL[mk.type]}` })
+        if (mk.type === 'text') out.push({ label: 'Edit text', onSelect: () => setTextEdit({ id: mk.id, at: mk.points[0], text: mk.text ?? '' }) })
+        out.push({ label: 'Delete markup', keys: 'Delete', danger: true, onSelect: () => deleteMarkup(mk.id), testId: 'menu-delete' }, 'divider')
+      }
+    }
+
+    out.push({
+      label: 'Tool',
+      testId: 'menu-tool',
+      children: TOOLS.map((t) => ({ label: t.label, keys: t.key, checked: tool === t.id, onSelect: () => setTool(t.id), testId: `menu-tool-${t.id}` })),
+    })
+    if (tool === 'linear' || tool === 'area' || tool === 'perimeter') {
+      out.push({
+        label: 'Drawing style',
+        testId: 'menu-style',
+        children: DRAW_STYLES[tool].map((style, i) => ({
+          label: style === 'polygon' ? (tool === 'linear' ? 'Lines' : 'Polygon') : style === 'rectangle' ? 'Rectangle' : 'Freehand',
+          keys: String(['polygon', 'rectangle', 'freehand'].indexOf(style) + 1 || i + 1),
+          checked: st.drawStyles[tool] === style,
+          onSelect: () => st.setDrawStyle(tool, style),
+        })),
+      })
+    }
+    if (isTakeoffTool(tool)) {
+      const kind = tool
+      // one entry per item group, this sheet's own item first
+      const seen = new Set<string>()
+      const choices = [...items.filter((i) => i.kind === kind && i.sheetId === sheet.id), ...items.filter((i) => i.kind === kind && i.sheetId !== sheet.id)].filter((i) => {
+        const g = groupOf(i)
+        if (seen.has(g)) return false
+        seen.add(g)
+        return true
+      })
+      out.push({
+        label: 'Draw into item',
+        testId: 'menu-item',
+        children: [
+          ...choices.map((i) => ({ label: i.name, checked: groupOf(i) === (activeItem ? groupOf(activeItem) : ''), onSelect: () => st.activateItem(i.id) })),
+          ...(choices.length ? (['divider'] as MenuEntry[]) : []),
+          { label: `New ${KIND_LABEL[kind].toLowerCase()} item`, onSelect: () => st.activateItem(st.addItem(kind)) },
+        ],
+      })
+    }
+    out.push({
+      label: 'Markup type',
+      testId: 'menu-markup',
+      children: MARKUP_TYPES.map((type, i) => ({
+        label: MARKUP_LABEL[type],
+        keys: tool === 'markup' ? String(i + 1) : undefined,
+        checked: tool === 'markup' && markupOptions.type === type,
+        onSelect: () => {
+          st.setMarkupOptions(markupTypeChoice(type, st.markupOptions.colour))
+          setTool('markup')
+        },
+      })),
+    })
+    out.push(
+      { label: panels.snap ? 'Snap: on' : 'Snap: off', keys: 'S', checked: panels.snap, onSelect: () => panels.setSnap(!panels.snap) },
+      {
+        label: 'Show',
+        children: [
+          { label: 'Takeoffs', checked: st.showTakeoffs, onSelect: () => st.setLayerVisible('takeoffs', !st.showTakeoffs) },
+          { label: 'Markups', checked: st.showMarkups, onSelect: () => st.setLayerVisible('markups', !st.showMarkups) },
+        ],
+      },
+      'divider',
+      { label: 'Zoom in', keys: '+', onSelect: () => zoomCentre(1.25), testId: 'menu-zoom-in' },
+      { label: 'Zoom out', keys: '−', onSelect: () => zoomCentre(1 / 1.25) },
+      { label: 'Fit page', keys: '0', onSelect: fit },
+      { label: 'Actual size (100%)', onSelect: actualSize },
+      { label: 'Rotate page right', keys: 'R', onSelect: () => st.rotateSheet(sheet.id, 90) },
+      { label: 'Rotate page left', keys: 'Shift+R', onSelect: () => st.rotateSheet(sheet.id, -90) },
+      { label: isFocused(panels.open) ? 'Leave focus' : 'Focus (hide panels)', keys: 'F', onSelect: panels.toggleFocus },
+      'divider',
+      { label: 'Undo', keys: 'Ctrl+Z', disabled: !st.past.length, onSelect: st.undo },
+      { label: 'Redo', keys: 'Ctrl+Y', disabled: !st.future.length, onSelect: st.redo },
+      'divider',
+      { label: 'Keyboard shortcuts', keys: '?', onSelect: () => useShortcutsHelp.getState().setOpen(true), testId: 'menu-shortcuts' },
+    )
+    return out
   }
-  const actualSize = () => {
+
+  const [menu, setMenu] = useState<{ x: number; y: number; entries: MenuEntry[] } | null>(null)
+  const onContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault()
+    if (calibLine || textEdit) return
     const v = viewRef.current
-    if (v) zoomCentre(ACTUAL_SIZE_SCALE / v.scale)
+    const rect = boxRef.current?.getBoundingClientRect()
+    if (!v || !rect) return
+    const p = screenToPage(v, e.clientX - rect.left, e.clientY - rect.top)
+    // what's under the pointer (not while drawing: then the menu is about the shape in progress)
+    const markupId = draft.length ? null : hitMarkup(p)
+    const takeoffId = draft.length || markupId ? null : hitTest(p)
+    if (markupId) selectMarkup(markupId)
+    else if (takeoffId) selectTakeoff(takeoffId)
+    setMenu({ x: e.clientX, y: e.clientY, entries: menuEntries({ takeoffId, markupId }) })
   }
 
   const zoomPercent = view ? Math.round((view.scale / ACTUAL_SIZE_SCALE) * 100) : 0
@@ -1008,6 +1141,7 @@ export default function PlanViewer({ sheet }: Props) {
       onPointerCancel={endDrag}
       onDoubleClick={onDoubleClick}
       onAuxClick={(e) => e.preventDefault()}
+      onContextMenu={onContextMenu}
     >
       <canvas
         ref={baseRef}
@@ -1183,6 +1317,7 @@ export default function PlanViewer({ sheet }: Props) {
           Measured: {lengthLabel(measured[0], measured[1])}
         </div>
       )}
+      {menu && <ContextMenu x={menu.x} y={menu.y} entries={menu.entries} onClose={() => setMenu(null)} />}
     </div>
   )
 }
@@ -1199,6 +1334,8 @@ function ZoomButton(props: { label: string; onClick: () => void; children: React
     </button>
   )
 }
+
+const KIND_KEY: Record<TakeoffKind, string> = { linear: 'L', area: 'A', perimeter: 'P', count: 'N' }
 
 const MARKUP_HINT: Record<MarkupType, string> = {
   cloud: 'Cloud: drag a box round the area to cloud',

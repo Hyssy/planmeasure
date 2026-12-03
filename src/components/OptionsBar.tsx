@@ -1,4 +1,4 @@
-import { MARKUP_COLOURS, MARKUP_LABEL, MARKUP_TYPES, MARKUP_WIDTHS, TEXT_SIZES, type Markup } from '../lib/markup'
+import { markupTypeChoice, MARKUP_COLOURS, MARKUP_LABEL, MARKUP_TYPES, MARKUP_WIDTHS, TEXT_SIZES, type Markup } from '../lib/markup'
 import { itemForSheet, KIND_LABEL } from '../lib/takeoff'
 import { AREA_COLOURS, FIELD_LABEL, LABEL_FIELDS } from '../lib/labelAreas'
 import { DRAW_STYLES, isTakeoffTool, sheetName, useApp, type DrawStyle } from '../store'
@@ -34,7 +34,7 @@ export default function OptionsBar() {
         <span className="font-medium">Markup</span>
         <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Markup type">
           {MARKUP_TYPES.map((t) => (
-            <Choice key={t} on={markupOptions.type === t} onClick={() => setMarkupOptions({ type: t, ...(t === 'highlight' ? { colour: '#facc15' } : markupOptions.colour === '#facc15' ? { colour: MARKUP_COLOURS[0] } : {}) })}>
+            <Choice key={t} on={markupOptions.type === t} onClick={() => setMarkupOptions(markupTypeChoice(t, markupOptions.colour))}>
               {MARKUP_LABEL[t]}
             </Choice>
           ))}

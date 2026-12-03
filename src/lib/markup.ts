@@ -30,6 +30,12 @@ export const MARKUP_LABEL: Record<MarkupType, string> = {
 /** Markup colours: strong on black-and-white plans. Yellow is for highlights. */
 export const MARKUP_COLOURS = ['#e11d48', '#2563eb', '#16a34a', '#f97316', '#9333ea', '#111111', '#facc15']
 
+/** Settings for choosing a markup type: highlights are yellow; leaving highlight goes back to red. */
+export function markupTypeChoice(type: MarkupType, colour: string): { type: MarkupType; colour?: string } {
+  if (type === 'highlight') return { type, colour: '#facc15' }
+  return colour === '#facc15' ? { type, colour: MARKUP_COLOURS[0] } : { type }
+}
+
 /** Line weights in points on the paper. */
 export const MARKUP_WIDTHS = [
   { label: 'Thin', pt: 1.5 },
