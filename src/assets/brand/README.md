@@ -6,4 +6,4 @@ Never redraw, recolour, stretch or re-space the wordmark.
 
 - `cyclo-wordmark-chalk.svg` — on Graphite (the app header).
 - `cyclo-wordmark-graphite.svg` — on White or Chalk.
-- `../../../public/favicon.svg` — the Cyclo icon in Signal Orange (installed app icon; the browser tab uses the tape measure icon inline in `index.html`).
+- The app's own icon is not a brand logo: it is the tape measure in `public/icons/` (installed app) and inline in `index.html` (browser tab).
